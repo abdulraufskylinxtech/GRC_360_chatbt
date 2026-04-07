@@ -1,0 +1,10 @@
+{
+  "model_root_dir": "/home/asyed/project/raheel/assist-api/pdf_extract_kit/models",
+  "layout_reader_model_dir": "/home/asyed/project/raheel/assist-api/layoutreader",
+  "enable_ocr": true,
+  "ocr_languages": [
+    "en",
+    "ch",
+    "th"
+  ]
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRC360 AI — Enterprise Policy Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ════════════════════ LOGIN SCREEN ════════════════════ -->
+  <div id="login-screen" class="screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <h1>GRC360 AI</h1>
+        <p>Enterprise Policy Intelligence</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-user-id">User ID</label>
+          <input type="text" id="login-user-id" placeholder="e.g. john_doe" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="you@company.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="login-org-id">Organization ID</label>
+          <input type="text" id="login-org-id" placeholder="e.g. acme-corp" required value="default">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+          <span>Get Started</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+      <div class="login-footer">
+        <span class="status-dot" id="server-status-dot"></span>
+        <span id="server-status-text">Checking server...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MAIN APP ════════════════════ -->
+  <div id="app-screen" class="screen hidden">
+
+    <!-- ──── Sidebar ──── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-sm">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span>GRC360</span>
+        </div>
+        <button class="btn btn-icon" id="new-session-btn" title="New Session">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="sidebar-section">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Documents
+        </h3>
+
+        <div class="upload-tabs">
+          <button class="tab-btn active" data-tab="file-tab">Local File</button>
+          <button class="tab-btn" data-tab="url-tab">From URL</button>
+        </div>
+
+        <!-- OCR Options -->
+        <div class="ocr-options">
+          <label class="toggle-row">
+            <span class="toggle-label">Enable OCR</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="ocr-toggle">
+              <span class="toggle-slider"></span>
+            </div>
+          </label>
+          <div id="ocr-lang-group" class="form-group ocr-lang-group hidden">
+            <label for="ocr-lang">OCR Language</label>
+            <select id="ocr-lang">
+              <option value="en">English</option>
+              <option value="ar">Arabic</option>
+              <option value="en+ar">English + Arabic</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+              <option value="ur">Urdu</option>
+              <option value="fa">Farsi</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Local file upload -->
+        <div id="file-tab" class="tab-content active">
+          <div class="drop-zone" id="drop-zone">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p>Drop PDF, DOCX, or PPTX</p>
+            <span>or click to browse</span>
+            <input type="file" id="file-input" accept=".pdf,.docx,.pptx" hidden>
+          </div>
+          <div id="file-name-display" class="file-name-display hidden"></div>
+          <button class="btn btn-primary btn-full" id="upload-file-btn" disabled>Upload File</button>
+        </div>
+
+        <!-- URL upload -->
+        <div id="url-tab" class="tab-content">
+          <div class="form-group">
+            <input type="url" id="url-input" placeholder="https://example.com/document.pdf">
+          </div>
+          <button class="btn btn-primary btn-full" id="upload-url-btn">Upload from URL</button>
+        </div>
+      </div>
+
+      <!-- Upload progress -->
+      <div id="upload-progress" class="upload-progress hidden">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="upload-status-text">Uploading...</span>
+      </div>
+
+      <!-- Document Library: ALL org documents -->
+      <div class="sidebar-section documents-section">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Policy Library
+          <span class="badge" id="file-count">0</span>
+        </h3>
+        <!-- Category filter -->
+        <div class="category-filter">
+          <select id="category-filter">
+            <option value="">All Categories</option>
+            <option value="Policies">Policies</option>
+            <option value="Laws & Regulations">Laws & Regulations</option>
+            <option value="Standards">Standards</option>
+            <option value="Processes or procedures">Procedures</option>
+            <option value="Guidelines">Guidelines</option>
+          </select>
+        </div>
+        <div id="file-list" class="file-list">
+          <div class="empty-state">No documents uploaded yet</div>
+        </div>
+      </div>
+
+      <!-- User info -->
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-details">
+            <span id="user-display-id">—</span>
+            <span class="session-label" id="session-display">No session</span>
+            <span class="org-label" id="org-display">Org: —</span>
+          </div>
+        </div>
+        <button class="btn btn-icon btn-danger-subtle" id="logout-btn" title="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ──── Main Chat Area ──── -->
+    <main class="chat-area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <button class="btn btn-icon sidebar-toggle" id="sidebar-toggle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2>Ask Your Policies</h2>
+        </div>
+        <div class="chat-header-right">
+          <button class="btn btn-ghost btn-sm" id="clear-chat-btn">Clear</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-container" id="messages-container">
+        <div class="welcome-message" id="welcome-message">
+          <div class="welcome-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h2>Welcome to GRC360 AI</h2>
+          <p>Upload your organization's policy documents and ask questions across all of them. Answers include inline citations to specific pages and sections.</p>
+          <div class="quick-actions">
+            <button class="quick-action" data-question="What is the sick leave policy and how many days am I entitled to?">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Sick leave entitlement?
+            </button>
+            <button class="quick-action" data-question="What are the key compliance requirements across all uploaded policies?">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Key compliance requirements?
+            </button>
+            <button class="quick-action" data-question="What is the annual holiday allowance and how do I request time off?">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Holiday allowance?
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat input -->
+      <div class="chat-input-area">
+        <form id="chat-form">
+          <div class="chat-input-wrapper">
+            <textarea id="chat-input" placeholder="Ask a question about your policies..." rows="1" required></textarea>
+            <button type="submit" class="btn btn-send" id="send-btn" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="chat-input-footer">
+            <span>GRC360 AI searches across all your organization's policy documents. Always verify with source documents.</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- ════════════════════ TOAST ════════════════════ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
