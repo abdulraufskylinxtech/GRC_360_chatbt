@@ -4,7 +4,7 @@ set -e
 # ── Configuration ──
 VENV_DIR="grc360_env"
 HOST="0.0.0.0"
-PORT=8000
+PORT=8001
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 cd "$SCRIPT_DIR"
@@ -26,7 +26,7 @@ for arg in "$@"; do
       echo "Options:"
       echo "  --skip-setup   Skip dependency installation (just start the server)"
       echo "  --host=HOST    Bind to host (default: 0.0.0.0)"
-      echo "  --port=PORT    Bind to port (default: 8000)"
+      echo "  --port=PORT    Bind to port (default: 8001)"
       echo "  -h, --help     Show this help message"
       exit 0
       ;;
